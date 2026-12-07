@@ -49,6 +49,7 @@
 - [ ] preset filters
 - [x] Be able to set column visibility on subtables as well (for sections)
 - [ ] Fix date filter
+- [ ] Separate filter stuff into more components? FilterMenu is getting verrry indented
 
 ### ChapterTable
 
@@ -94,6 +95,9 @@
 - [ ] Preview (check out how the skins preview works maybe?)
 - [x] Dreamwidth template for posting there (and maybe posting code too?)
 - [ ] Fix posting userscript (doesn't update some bits)
+- [ ] Actually handle like playlist embeds and stuff properly
+- [ ] Length/size info for ZIPs if available
+- [ ] Update length/size of ZIPs as podfic goes on
 
 ### HTMLPage.tsx
 
@@ -154,6 +158,7 @@
 - [ ] Make challenge dropdown work correctly
 - [ ] How to conditionally display thing? points_manual?
 - [ ] Custom row at bottom might be best for own functions, render them all in bold?
+- [ ] Allow linking a podfic to multiple projects
 
 ## Bingos
 

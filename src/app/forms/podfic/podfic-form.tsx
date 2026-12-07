@@ -233,7 +233,6 @@ export default function PodficForm({
     [podfic.events],
   );
 
-  // TODO: fix this to allow multiple projects
   useEffect(() => {
     if (isVoiceteam)
       fetchChallengesAndProjects(

@@ -5,6 +5,7 @@ import { useTags, useToPodficPodfics } from '@/app/lib/swrLoaders';
 import {
   arrayIncludesFilter,
   eventFilter,
+  getEventsString,
   tagFilter,
   useColorScale,
   useLengthColorScale,
@@ -239,11 +240,7 @@ export default function ToPodficTable() {
       header: (props) => <HeaderCell text='Events' {...props} />,
       cell: ({ getValue, ...rest }) => (
         <TableCell
-          getValue={() =>
-            (getValue() ?? [])
-              .map((event) => `${event.event_name} ${event.year}`)
-              .join(', ')
-          }
+          getValue={() => getEventsString(getValue() ?? [])}
           {...rest}
         />
       ),

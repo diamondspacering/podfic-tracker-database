@@ -395,7 +395,6 @@ export const generateHTMLAzdaema = (
     if (section.number === 1 && generalFiles?.length) {
       console.log('all chapters add');
       htmlString += `<h3>All Chapters</h3>`;
-      // TODO: like. embeds and stuff. idc.
       generalFiles.forEach((file) => {
         if (file.label) htmlString += `<h4>${file.label}</h4>`;
         if (file.filetype === FileType.ZIP) {

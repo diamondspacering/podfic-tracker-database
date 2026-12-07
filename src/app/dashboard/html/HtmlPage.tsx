@@ -176,7 +176,6 @@ export default function HtmlPage() {
       const data = await response.json();
       setPodfic(data);
       setPodficLoading(false);
-      console.log({ data });
       return data;
     }
     setPodficLoading(false);

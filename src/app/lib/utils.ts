@@ -44,11 +44,6 @@ export const eventFilter = (row, _columnId, filterValue) => {
       row.original.events?.map(
         (event) => `${event.event_name} ${event.year}`,
       ) ?? [];
-    console.log({
-      value,
-      filterValue,
-      included: value.some((event) => filterValue.includes(event)),
-    });
     return value.some((event) => filterValue.includes(event));
   }
   return true;
@@ -286,4 +281,8 @@ export const getPodficFinishedSectionCount = (podfic: Podfic & Work) => {
       )?.length ?? '?'
     );
   }
+};
+
+export const getEventsString = (events: (Event & EventParent)[]) => {
+  return events.map((event) => `${event.event_name} ${event.year}`).join(', ');
 };

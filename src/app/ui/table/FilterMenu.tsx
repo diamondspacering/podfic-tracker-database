@@ -85,18 +85,11 @@ export default function FilterMenu({
 
   const removeFromLocalFilter = useCallback(
     (option: string | string[]) => {
-      if (localFilter.includes('ALL'))
-        setLocalFilter(
-          options.filter((f) =>
-            Array.isArray(option) ? !option.includes(f) : f !== option,
-          ),
-        );
-      else
-        setLocalFilter(
-          localFilter.filter((f) =>
-            Array.isArray(option) ? !option.includes(f) : f !== option,
-          ),
-        );
+      setLocalFilter(
+        (localFilter.includes('ALL') ? options : localFilter).filter((f) =>
+          Array.isArray(option) ? !option.includes(f) : f !== option,
+        ),
+      );
     },
     [localFilter, options],
   );

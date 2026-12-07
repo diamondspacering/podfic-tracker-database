@@ -35,6 +35,7 @@ import {
   dateFilter,
   eventFilter,
   formatTableDate,
+  getEventsString,
   getIsPostedChaptered,
   getPodficFinishedSectionCount,
   getPodficSectionCount,
@@ -374,17 +375,13 @@ export default function PodficTable() {
       header: (props) => <HeaderCell text='Events' {...props} />,
       cell: ({ getValue, ...rest }) => (
         <TableCell
-          getValue={() =>
-            (getValue() ?? [])
-              .map((event) => `${event.event_name} ${event.year}`)
-              .join(', ')
-          }
+          getValue={() => getEventsString(getValue() ?? [])}
           {...rest}
         />
       ),
       meta: {
-        // TODO: make narrower
         type: 'text',
+        maxWidth: '300px',
         immutable: 'true',
         filterType: FilterType.EVENT,
       },
