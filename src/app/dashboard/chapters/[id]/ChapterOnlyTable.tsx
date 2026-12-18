@@ -74,6 +74,7 @@ export default function ChapterOnlyTable() {
             podficId={props.row.getValue('podfic_id')}
             sectionId={props.row.getValue('section_id')}
             length={props.row.getValue('length')}
+            chaptered={true}
             options={['file', 'resource', 'note']}
           />
         ),

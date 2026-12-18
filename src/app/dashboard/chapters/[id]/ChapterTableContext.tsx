@@ -136,6 +136,7 @@ export const useChapterTableContext = ({
                 podficTitle={podficTitle}
                 sectionId={row.getValue('section_id')}
                 lengthColorScale={lengthColorScale}
+                chaptered={true}
               />
             </td>
           </tr>

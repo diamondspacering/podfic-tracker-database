@@ -33,7 +33,9 @@ import { HeaderCell } from '@/app/ui/table/HeaderCell';
 import {
   arrayIncludesFilter,
   dateFilter,
+  eventFilter,
   formatTableDate,
+  getEventsString,
   getIsPostedChaptered,
   getPodficFinishedSectionCount,
   getPodficSectionCount,
@@ -369,16 +371,21 @@ export default function PodficTable() {
         return <span>{Math.round(sum / num)}</span>;
       },
     }),
-    columnHelper.accessor('event_name', {
-      header: (props) => <HeaderCell text='Event' {...props} />,
-      cell: TableCell,
+    columnHelper.accessor('events', {
+      header: (props) => <HeaderCell text='Events' {...props} />,
+      cell: ({ getValue, ...rest }) => (
+        <TableCell
+          getValue={() => getEventsString(getValue() ?? [])}
+          {...rest}
+        />
+      ),
       meta: {
-        type: 'string',
-        filterType: FilterType.STRING,
-        columnName: 'Event',
-        immutable: true,
+        type: 'text',
+        maxWidth: '300px',
+        immutable: 'true',
+        filterType: FilterType.EVENT,
       },
-      filterFn: arrayIncludesFilter,
+      filterFn: eventFilter,
     }),
     columnHelper.accessor('type', {
       header: (props) => <HeaderCell text='Type' {...props} />,
@@ -497,6 +504,7 @@ export default function PodficTable() {
           workId={props.row.getValue('work_id')}
           sectionId={getPodficSectionId(props.row.original)}
           length={props.row.getValue('length')}
+          chaptered={props.row.original.chaptered}
           options={[
             'cover_art',
             'file',

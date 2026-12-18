@@ -20,6 +20,7 @@ interface AddMenuProps {
   authorId?: number;
   eventId?: number;
   length?: Length | null;
+  chaptered?: boolean;
   submitCallback?: () => void;
   options?: (
     | 'cover_art'
@@ -40,6 +41,7 @@ export default function AddMenu({
   eventId,
   podficTitle,
   length,
+  chaptered,
   submitCallback,
   options,
 }: AddMenuProps) {
@@ -83,6 +85,7 @@ export default function AddMenu({
           podficId={podficId}
           podficTitle={podficTitle}
           sectionId={sectionId}
+          chaptered={chaptered}
         />
       )}
       <ResourceDialog
