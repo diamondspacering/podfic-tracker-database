@@ -504,6 +504,7 @@ export default function PodficTable() {
           workId={props.row.getValue('work_id')}
           sectionId={getPodficSectionId(props.row.original)}
           length={props.row.getValue('length')}
+          chaptered={props.row.original.chaptered}
           options={[
             'cover_art',
             'file',

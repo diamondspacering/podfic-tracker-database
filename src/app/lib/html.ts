@@ -60,6 +60,7 @@ export const getSectionName = ({
     const chapterNumber = forAA
       ? format2Digits(chapter.chapter_number)
       : chapter.chapter_number;
+    // const chapterNumber = chapter.chapter_number;
     const chapterName = `${shouldBeLapslock ? 'c' : 'C'}hapter ${chapterNumber}${
       chapter.chapter_title && includeChapterTitle
         ? `${forAA ? ' -' : ':'} ${chapter.chapter_title}`
@@ -103,7 +104,8 @@ export const generateAALink = ({
       safeTitle = chapterName
         .replaceAll(/\s/g, '_')
         // .replaceAll('-', '')
-        .replaceAll(/'/g, '');
+        .replaceAll(/'/g, '')
+        .replaceAll(/’/g, '');
     }
   } else {
     safeTitle = title.replaceAll(/\s/g, '_').replaceAll(/'/g, '');
@@ -114,10 +116,57 @@ export const generateAALink = ({
       ? '_(no_music)'
       : label === `Without Reader's Notes`
         ? '_(no_notes)'
-        : ''
+        : label === `Without SFX`
+          ? '_(no_sfx)'
+          : ''
   }.${filetype}`;
   console.log({ fullTitle });
   return fullTitle;
+};
+
+const getSectionHTMLAudioficArchive = ({
+  files,
+  podficTitle,
+  section,
+  sectionType,
+  includeLabel,
+}: {
+  files: File[];
+  podficTitle: string;
+  section: Section;
+  sectionType: SectionType;
+  includeLabel?: boolean;
+}) => {
+  let htmlString = '';
+
+  const filteredFiles = files.filter(
+    (file) => file.section_id === section.section_id,
+  );
+  if (!filteredFiles.length) return;
+
+  const sectionName = getSectionName({
+    title: podficTitle,
+    section,
+    sectionType,
+    forAA: true,
+  }).toLowerCase();
+  htmlString = `${htmlString}${sectionName}\n`;
+
+  filteredFiles.forEach((file) => {
+    const fileLink = file.links.find(
+      (link) => link.host === 'audiofic archive',
+    )?.link;
+    htmlString = `${htmlString}${
+      file.label && includeLabel ? `${file.label.toLowerCase()}\n` : ''
+    }<audio src="${fileLink}" crossorigin="anonymous" preload="metadata" controls="controls"></audio>\ndownload ${
+      file.filetype ?? 'mp3'
+    }: <a href="${fileLink}">here</a> (r-click or press, and 'save link') [${
+      file.size
+    } MB, ${getLengthText(file.length)}]\n`;
+  });
+  htmlString = `${htmlString}\n`;
+
+  return htmlString;
 };
 
 // TODO: this needs to go more based off sections and section type
@@ -125,6 +174,7 @@ export const generateAALink = ({
 export const generateHTMLAudioficArchive = (
   podfic: Podfic & Work & CoverArt,
   files: (File & FileLink)[],
+  labelSections = false,
 ) => {
   let htmlString = ``;
   const chaptered = getIsPostedChaptered(podfic.section_type, podfic.chaptered);
@@ -147,44 +197,87 @@ export const generateHTMLAudioficArchive = (
       } MB, ${getLengthText(file.length)}]\n\n`;
     });
   } else {
-    podfic.sections?.forEach((section) => {
-      let filteredFiles = files.filter(
-        (file) => file.section_id === section.section_id,
+    if (labelSections) {
+      const withFiles = files.filter(
+        (file) =>
+          file.label.includes('With') && !file.label.includes('Without'),
       );
-      console.log({ filteredFiles });
-      filteredFiles = filteredFiles.sort((a) =>
-        !a.label || (a.label.includes('With') && !a.label.includes('Without'))
-          ? -1
-          : 1,
+      const withoutFiles = files.filter((file) =>
+        file.label.includes('Without'),
       );
-      console.log({ filteredFiles });
-      if (!filteredFiles.length) return;
-      const sectionName = getSectionName({
-        title: podfic.title,
-        section,
-        sectionType: podfic.section_type,
-        forAA: true,
-      }).toLowerCase();
-      htmlString = `${htmlString}${sectionName}\n`;
-      // htmlString = `${htmlString}chapter ${format2Digits(
-      //   chapter.chapter_number
-      // )}${
-      //   chapter.chapter_title ? ` - ${chapter.chapter_title.toLowerCase()}` : ''
-      // }\n`;
-      filteredFiles.forEach((file) => {
-        const fileLink = file.links.find(
-          (link) => link.host === 'audiofic archive',
-        )?.link;
-        htmlString = `${htmlString}${
-          file.label ? `${file.label.toLowerCase()}\n` : ''
-        }<audio src="${fileLink}" crossorigin="anonymous" preload="metadata" controls="controls"></audio>\ndownload ${
-          file.filetype ?? 'mp3'
-        }: <a href="${fileLink}">here</a> (r-click or press, and 'save link') [${
-          file.size
-        } MB, ${getLengthText(file.length)}]\n`;
+      const otherFiles = files.filter((file) => !file.label.includes('With'));
+
+      htmlString += `<details><summary>${withFiles[0]?.label}</summary>`;
+      htmlString += podfic.sections
+        ?.map((section) =>
+          getSectionHTMLAudioficArchive({
+            files: [...otherFiles, ...withFiles],
+            podficTitle: podfic.title,
+            section,
+            sectionType: podfic.section_type,
+            includeLabel: false,
+          }),
+        )
+        .join('');
+      htmlString += `</details>`;
+
+      htmlString += '\n';
+
+      htmlString += `<details><summary>${withoutFiles[0]?.label}</summary>`;
+      htmlString += podfic.sections
+        ?.map((section) =>
+          getSectionHTMLAudioficArchive({
+            files: [...otherFiles, ...withoutFiles],
+            podficTitle: podfic.title,
+            section,
+            sectionType: podfic.section_type,
+            includeLabel: false,
+          }),
+        )
+        .join('');
+      htmlString += `</details>`;
+
+      htmlString += '\n';
+    } else {
+      podfic.sections?.forEach((section) => {
+        let filteredFiles = files.filter(
+          (file) => file.section_id === section.section_id,
+        );
+        console.log({ filteredFiles });
+        filteredFiles = filteredFiles.sort((a) =>
+          !a.label || (a.label.includes('With') && !a.label.includes('Without'))
+            ? -1
+            : 1,
+        );
+        console.log({ filteredFiles });
+        if (!filteredFiles.length) return;
+        const sectionName = getSectionName({
+          title: podfic.title,
+          section,
+          sectionType: podfic.section_type,
+          forAA: true,
+        }).toLowerCase();
+        htmlString = `${htmlString}${sectionName}\n`;
+        // htmlString = `${htmlString}chapter ${format2Digits(
+        //   chapter.chapter_number
+        // )}${
+        //   chapter.chapter_title ? ` - ${chapter.chapter_title.toLowerCase()}` : ''
+        // }\n`;
+        filteredFiles.forEach((file) => {
+          const fileLink = file.links.find(
+            (link) => link.host === 'audiofic archive',
+          )?.link;
+          htmlString = `${htmlString}${
+            file.label ? `${file.label.toLowerCase()}\n` : ''
+          }<audio src="${fileLink}" crossorigin="anonymous" preload="metadata" controls="controls"></audio>\ndownload ${
+            file.filetype ?? 'mp3'
+          }: <a href="${fileLink}">here</a> (r-click or press, and 'save link') [${
+            file.size
+          } MB, ${getLengthText(file.length)}]\n`;
+        });
+        htmlString = `${htmlString}\n`;
       });
-      htmlString = `${htmlString}\n`;
-    });
+    }
   }
 
   htmlString = `${htmlString}comment to the podficcer <a href="${podfic.ao3_link}">here</a>\nread or comment on the text version <a href="${podfic.link}">here</a>`;

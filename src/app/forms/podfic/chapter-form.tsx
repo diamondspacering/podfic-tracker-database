@@ -89,13 +89,13 @@ export default function ChapterForm({
           <TextField
             size='small'
             label='Chapter Title'
-            value={chapter.chapter_title ?? ''}
+            value={chapterTitle ?? ''}
             onChange={(e) => setChapterTitle(e.target.value)}
           />
           <TextField
             size='small'
             label='Link'
-            value={chapter.link ?? ''}
+            value={link ?? ''}
             onChange={(e) => setLink(e.target.value)}
           />
           <TextField

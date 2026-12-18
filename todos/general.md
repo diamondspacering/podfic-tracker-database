@@ -38,6 +38,7 @@
 - [ ] Remove assorted uses of `any`, correctly type more table things
   - [ ] Custom table meta type
 - [ ] More organized nav - sub-elements?
+- [ ] Event podfics seem to be showing multiple times?
 
 ## Tables
 
